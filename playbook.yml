@@ -1,0 +1,53 @@
+---
+# Primero instalamos Python para que Ansible funcione correctamente
+- name: Preparar servidores para Ansible
+  hosts: servers
+  gather_facts: no
+  become: yes
+  tasks:
+    - name: Instalar python3 (requerido por Ansible)
+      raw: |
+        apt-get update -y
+        apt-get install -y python3 python3-apt
+
+# Ahora hacemos las tareas principales de la práctica
+- name: Practica 8 - Automatización con Ansible
+  hosts: servers
+  become: yes
+  tasks:
+
+    - name: Actualizar paquetes del sistema
+      apt:
+        update_cache: yes
+        upgrade: dist
+
+    - name: Crear usuario itla
+      user:
+        name: itla
+        state: present
+        create_home: yes
+
+    - name: Crear carpeta app
+      file:
+        path: /home/ansible/app
+        state: directory
+        owner: ansible
+        mode: '0755'
+
+    - name: Crear archivo hola.txt dentro de app
+      copy:
+        dest: /home/ansible/app/hola.txt
+        content: "Hola desde Ansible\n"
+        owner: ansible
+        mode: '0644'
+
+    - name: Instalar cowsay
+      apt:
+        name: cowsay
+        state: present
+
+    - name: Instalar htop
+      apt:
+        name: htop
+        state: present
+
